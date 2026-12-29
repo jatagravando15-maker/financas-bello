@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Finanças Bello">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>FINANÇAS BELLO</title>
+<style>
+:root{--azul:#10293f;--azul-esc:#0f6e7c;--menta:#a8e6df;--verde:#2e9e6b;--amarelo:#e0a100;--vermelho:#d64545;--fundo:#eef2f5;--texto:#1f2d3a;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,Helvetica,Arial,sans-serif;background:var(--fundo);color:var(--texto);padding-bottom:env(safe-area-inset-bottom)}
+.topo{background:var(--azul);padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;display:flex;align-items:center;gap:10px;color:#fff}
+.topo h1{margin:0;font-size:20px;flex:1}
+.voltar{background:rgba(255,255,255,.3);border:0;color:#fff;font-size:22px;border-radius:10px;width:40px;height:40px}
+.logo{width:64px;height:64px}
+.tela{display:none;padding:16px}
+.tela.ativa{display:block}
+.hero{text-align:center;padding:20px 0}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menu button{background:#fff;border:2px solid var(--menta);border-radius:16px;padding:22px 8px;font-size:16px;color:var(--texto);font-weight:600}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.total{font-size:26px;font-weight:700;color:var(--azul-esc)}
+label{display:block;font-size:13px;margin:8px 0 3px;color:#5a6b7a}
+input,select{width:100%;padding:10px;border:1px solid #cfdde8;border-radius:10px;font-size:16px;background:#fff}
+.linha{display:flex;gap:8px}
+.linha>*{flex:1}
+.btn{background:var(--azul-esc);color:#fff;border:0;border-radius:12px;padding:12px;font-size:16px;font-weight:600;width:100%;margin-top:10px}
+.btn.sec{background:var(--menta);color:var(--texto)}
+.btn.peq{width:auto;padding:6px 10px;font-size:13px;margin:0}
+.item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #edf2f6;font-size:15px}
+.item:last-child{border:0}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.nav button{background:#fff;border:1px solid #cfdde8;border-radius:10px;width:40px;height:40px;font-size:18px}
+.selo{text-align:center;padding:16px;border-radius:14px;color:#fff;font-size:20px;font-weight:700;margin-bottom:12px}
+.selo.bem{background:var(--verde)}.selo.aperto{background:var(--amarelo)}.selo.mal{background:var(--vermelho)}
+.pos{color:var(--verde)}.neg{color:var(--vermelho)}
+.mini{font-size:12px;color:#5f6f7e}
+svg.graf{width:100%;height:auto;margin-top:8px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px}
+</style>
+</head>
+<body>
+
+<div class="topo">
+  <button class="voltar" id="btnVoltar" onclick="ir('inicio')" style="display:none">←</button>
+  <h1 id="titulo">FINANÇAS BELLO</h1>
+</div>
+
+<!-- INÍCIO -->
+<div class="tela ativa" id="inicio">
+  <div class="hero">
+    <svg class="logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#7cc4f0"/><circle cx="50" cy="50" r="32" fill="#fff" stroke="#95e0c0" stroke-width="6" stroke-dasharray="10 6"/><text x="50" y="62" font-size="36" text-anchor="middle" fill="#2a8fc9" font-family="Arial" font-weight="bold">$</text></svg>
+    <h2 style="margin:8px 0 2px">FINANÇAS BELLO</h2>
+    <div class="mini">Seus ganhos extras, no controle</div>
+  </div>
+  <div class="card"><div class="mini">Este mês</div><div id="resumoInicio"></div></div>
+  <div class="menu">
+    <button onclick="ir('entradas')">💵<br>Entradas</button>
+    <button onclick="ir('gastos')">🧾<br>Gastos do mês</button>
+    <button onclick="ir('relatorio')">📊<br>Relatório mensal</button>
+    <button onclick="ir('categorias')">🏷️<br>Categorias</button>
+    <button onclick="ir('contas')">📌<br>CONTAS FIXAS</button>
+    <button onclick="ir('caixinha')">🐷<br>CAIXINHA</button>
+  </div>
+</div>
+
+<!-- ENTRADAS -->
+<div class="tela" id="entradas">
+  <div class="nav"><button onclick="mudaMes(-1)">‹</button><b class="mesNome"></b><button onclick="mudaMes(1)">›</button></div>
+  <div class="card"><div class="mini">Total que entrou no mês</div><div class="total" id="totEntradas"></div></div>
+  <div class="card"><b>Por tipo</b><div id="porTipo"></div></div>
+  <div class="card">
+    <b>Nova entrada</b>
+    <label>Dia</label><input type="date" id="eData">
+    <div class="linha"><div><label>Início</label><input type="time" id="eIni"></div><div><label>Fim</label><input type="time" id="eFim"></div></div>
+    <div class="linha"><div><label>Ganho fixo (R$)</label><input type="number" step="0.01" id="eFixo" inputmode="decimal"></div><div><label>Gorjeta (R$)</label><input type="number" step="0.01" id="eGorj" inputmode="decimal"></div></div>
+    <label>Tipo</label><select id="eTipo"><option>Extra</option><option>Salário</option><option>Comissão</option></select>
+    <label>Origem (clube, empresa...)</label><input type="text" id="eOrigem" placeholder="Ex: Clube tal">
+    <button class="btn" onclick="salvaEntrada()">Salvar entrada</button>
+  </div>
+  <div class="card"><b>Dias do mês</b><div id="listaEntradas"></div></div>
+</div>
+
+<!-- GASTOS -->
+<div class="tela" id="gastos">
+  <div class="nav"><button onclick="mudaMes(-1)">‹</button><b class="mesNome"></b><button onclick="mudaMes(1)">›</button></div>
+  <div class="card"><div class="mini">Total gasto no mês</div><div class="total" id="totGastos"></div></div>
+  <div class="card">
+    <b>Novo gasto</b>
+    <label>Dia</label><input type="date" id="gData">
+    <label>Categoria</label><select id="gCat"></select>
+    <label>Descrição (opcional)</label><input type="text" id="gDesc" placeholder="Ex: remédio">
+    <label>Valor (R$)</label><input type="number" step="0.01" id="gValor" inputmode="decimal">
+    <button class="btn" onclick="salvaGasto()">Salvar gasto</button>
+    <button class="btn sec" onclick="ir('categorias')">Criar ou editar categorias</button>
+  </div>
+  <div class="card"><b>Histórico por categoria</b><div id="porCat"></div></div>
+  <div class="card"><b>Dias do mês</b><div id="listaGastos"></div></div>
+</div>
+
+<!-- CATEGORIAS -->
+<div class="tela" id="categorias">
+  <div class="card">
+    <b>Nova categoria</b>
+    <input type="text" id="nCat" placeholder="Ex: Academia">
+    <button class="btn" onclick="addCat()">Adicionar</button>
+  </div>
+  <div class="card"><b>Suas categorias</b><div id="listaCats"></div></div>
+</div>
+
+<!-- CONTAS FIXAS -->
+<div class="tela" id="contas">
+  <div class="card"><div class="mini">Total de contas fixas por mês</div><div class="total" id="totContas"></div></div>
+  <div class="card">
+    <b>Nova conta fixa</b>
+    <label>Nome da conta</label><input type="text" id="cNome" placeholder="Ex: Aluguel">
+    <label>Valor (R$)</label><input type="number" step="0.01" id="cValor" inputmode="decimal">
+    <button class="btn" onclick="salvaConta()">Salvar conta</button>
+  </div>
+  <div class="card"><b>Suas contas fixas</b><div id="listaContas"></div></div>
+  <div class="mini">Elas entram sozinhas em todo mês, a partir do mês em que você cadastrar. Não lance de novo em Gastos.</div>
+</div>
+
+<!-- CAIXINHA -->
+<div class="tela" id="caixinha">
+  <div class="nav"><button onclick="mudaMes(-1)">‹</button><b class="mesNome"></b><button onclick="mudaMes(1)">›</button></div>
+  <div class="card"><div class="mini">Guardado na caixinha</div><div class="total" id="saldoCaixa"></div></div>
+  <div id="seloCaixa"></div>
+  <div class="card" id="contaMes"></div>
+  <div class="card" id="dica"></div>
+  <div class="card">
+    <b>Mexer na caixinha</b>
+    <label>Valor (R$)</label><input type="number" step="0.01" id="xValor" inputmode="decimal">
+    <button class="btn" onclick="mexeCaixa(1)">Guardar</button>
+    <button class="btn sec" onclick="mexeCaixa(-1)">Retirar</button>
+  </div>
+  <div class="card"><b>Movimentos</b><div id="listaCaixa"></div></div>
+</div>
+
+<!-- RELATÓRIO -->
+<div class="tela" id="relatorio">
+  <div class="nav"><button onclick="mudaMes(-1)">‹</button><b class="mesNome"></b><button onclick="mudaMes(1)">›</button></div>
+  <div id="selo"></div>
+  <div class="card"><b>Últimos 6 meses</b><div class="mini leg"><i style="background:#0f6e7c;margin-left:0"></i>Ganhos<i style="background:#e07a2f"></i>Saídas (contas fixas + gastos)</div><div id="grafico"></div></div>
+  <div class="card"><div class="item"><span>Ganhou</span><b class="pos" id="rGanhou"></b></div><div class="item"><span>Contas fixas</span><b class="neg" id="rFixas"></b></div><div class="item"><span>Gastos</span><b class="neg" id="rGastou"></b></div><div class="item"><span>Sobrou</span><b id="rSobrou"></b></div></div>
+  <div class="card"><b>Gastos por categoria</b><div id="rCats"></div></div>
+  <div class="card"><b>Todos os meses</b><div id="rMeses"></div></div>
+</div>
+
+<script>
+const CHAVE='fichas_dados_v1';
+let D=JSON.parse(localStorage.getItem(CHAVE)||'null')||{entradas:[],gastos:[],cats:['Farmácia','Mercado','Mídia','Restaurante','Fruteira']};
+const hojeISO=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+D.contas=D.contas||[]; D.caixa=D.caixa||[];
+let mes=hojeISO().slice(0,7);
+const salva=()=>localStorage.setItem(CHAVE,JSON.stringify(D));
+const R=v=>'R$ '+(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const nomeMes=m=>MESES[+m.slice(5,7)-1]+' de '+m.slice(0,4);
+const dia=d=>d.slice(8,10)+'/'+d.slice(5,7);
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TIT={inicio:'FINANÇAS BELLO',contas:'Contas fixas',caixinha:'Caixinha',entradas:'Entradas',gastos:'Gastos do mês',relatorio:'Relatório mensal',categorias:'Categorias'};
+
+function ir(t){
+  document.querySelectorAll('.tela').forEach(e=>e.classList.remove('ativa'));
+  document.getElementById(t).classList.add('ativa');
+  document.getElementById('titulo').textContent=TIT[t];
+  document.getElementById('btnVoltar').style.display=t==='inicio'?'none':'block';
+  window.scrollTo(0,0);
+  desenha();
+}
+function mudaMes(n){
+  let [a,m]=mes.split('-').map(Number);
+  m+=n; if(m>12){m=1;a++} if(m<1){m=12;a--}
+  mes=a+'-'+String(m).padStart(2,'0'); desenha();
+}
+const soma=l=>l.reduce((s,x)=>s+x,0);
+const ganhoE=e=>(+e.fixo||0)+(+e.gorj||0);
+const doMes=(l,m)=>l.filter(x=>x.data.startsWith(m)).sort((a,b)=>a.data.localeCompare(b.data));
+
+function salvaEntrada(){
+  const data=eData.value; if(!data){alert('Escolha o dia');return}
+  D.entradas.push({id:Date.now(),data,ini:eIni.value,fim:eFim.value,fixo:+eFixo.value||0,gorj:+eGorj.value||0,tipo:eTipo.value,origem:eOrigem.value});
+  salva(); eIni.value=eFim.value=eFixo.value=eGorj.value=eOrigem.value=''; mes=data.slice(0,7); desenha();
+}
+function salvaGasto(){
+  const data=gData.value; if(!data||!gValor.value){alert('Preencha dia e valor');return}
+  D.gastos.push({id:Date.now(),data,cat:gCat.value,desc:gDesc.value,valor:+gValor.value});
+  salva(); gDesc.value=gValor.value=''; mes=data.slice(0,7); desenha();
+}
+function apaga(tipo,id){ if(!confirm('Apagar?'))return; D[tipo]=D[tipo].filter(x=>x.id!==id); salva(); desenha(); }
+function addCat(){
+  const n=nCat.value.trim(); if(!n)return;
+  if(!D.cats.includes(n)) D.cats.push(n);
+  nCat.value=''; salva(); desenha();
+}
+function renomeiaCat(i){
+  const antigo=D.cats[i]; const novo=prompt('Novo nome:',antigo);
+  if(!novo||!novo.trim())return;
+  D.cats[i]=novo.trim();
+  D.gastos.forEach(g=>{if(g.cat===antigo)g.cat=novo.trim()});
+  salva(); desenha();
+}
+function apagaCat(i){
+  if(!confirm('Apagar categoria? Os gastos antigos continuam salvos.'))return;
+  D.cats.splice(i,1); salva(); desenha();
+}
+const cent=v=>Math.round(v*100)/100;
+const contasDoMes=m=>D.contas.filter(c=>c.desde<=m&&(!c.ate||m<=c.ate));
+function resumoMes(m){
+  const g=cent(soma(doMes(D.entradas,m).map(ganhoE)));
+  const s=cent(soma(doMes(D.gastos,m).map(x=>x.valor)));
+  const f=cent(soma(contasDoMes(m).map(x=>x.valor)));
+  return {g,s,f,sobra:cent(g-s-f)};
+}
+const PARTE=0.3; // parte da sobra sugerida para a caixinha
+function salvaConta(){
+  const nome=cNome.value.trim(), valor=+cValor.value;
+  if(!nome||!(valor>0)){alert('Preencha nome e valor');return}
+  D.contas.push({id:Date.now(),nome,valor,desde:hojeISO().slice(0,7)});
+  salva(); cNome.value=cValor.value=''; desenha();
+}
+function apagaConta(id){
+  if(!confirm('Parar de cobrar esta conta? Os meses anteriores continuam como estão.'))return;
+  const atual=hojeISO().slice(0,7);
+  let [a,m]=atual.split('-').map(Number); m--; if(!m){m=12;a--}
+  const c=D.contas.find(x=>x.id===id); c.ate=a+'-'+String(m).padStart(2,'0');
+  if(c.ate<c.desde) D.contas=D.contas.filter(x=>x!==c);
+  salva(); desenha();
+}
+const saldo=()=>cent(soma(D.caixa.map(x=>x.valor)));
+function mexeCaixa(sinal){
+  const v=cent(+xValor.value);
+  if(!(v>0)){alert('Digite um valor');return}
+  if(sinal<0&&v>saldo()){alert('Não há esse valor na caixinha');return}
+  D.caixa.push({id:Date.now(),data:hojeISO(),valor:sinal*v});
+  salva(); xValor.value=''; desenha();
+}
+function grafico(){
+  const ms=[];
+  for(let i=5;i>=0;i--){const [a,m]=mes.split('-').map(Number);const d=new Date(Date.UTC(a,m-1-i,1));ms.push(d.toISOString().slice(0,7))}
+  const q=ms.map(m=>{const r=resumoMes(m);return {m,g:r.g,o:cent(r.s+r.f)}});
+  const max=Math.max(1,...q.map(x=>Math.max(x.g,x.o)));
+  const curto=v=>v>=1000?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+'k':Math.round(v).toLocaleString('pt-BR');
+  const barra=(x,v,cor)=>{const h=v/max*120;return v?`<rect x="${x}" y="${145-h}" width="20" height="${h}" rx="3" fill="${cor}"/><text x="${x+10}" y="${140-h}" font-size="9" text-anchor="middle" fill="#1f2d3a">${curto(v)}</text>`:''};
+  return `<svg class="graf" viewBox="0 0 318 165" role="img" aria-label="Ganhos e saídas por mês"><line x1="0" x2="318" y1="145" y2="145" stroke="#cfdde8"/>`+
+    q.map((x,i)=>barra(i*53+5,x.g,'#0f6e7c')+barra(i*53+28,x.o,'#e07a2f')+`<text x="${i*53+26}" y="160" font-size="11" text-anchor="middle" fill="#5f6f7e">${MESES[+x.m.slice(5)-1].slice(0,3)}</text>`).join('')+'</svg>';
+}
+function selo(r){
+  if(r.sobra>=0) return ['bem','Passei bem'];
+  if(r.sobra>-500) return ['aperto','Passei no aperto, mas passei'];
+  return ['mal','Esse mês eu me apertei'];
+}
+
+function desenha(){
+  document.querySelectorAll('.mesNome').forEach(e=>e.textContent=nomeMes(mes));
+  const hoje=hojeISO();
+  if(!eData.value)eData.value=hoje; if(!gData.value)gData.value=hoje;
+
+  // início
+  const rm=resumoMes(hojeISO().slice(0,7));
+  resumoInicio.innerHTML=`<div class="item"><span>Ganhou</span><b class="pos">${R(rm.g)}</b></div><div class="item"><span>Contas fixas</span><b class="neg">${R(rm.f)}</b></div><div class="item"><span>Gastos</span><b class="neg">${R(rm.s)}</b></div><div class="item"><span>Sobrou</span><b>${R(rm.sobra)}</b></div>`;
+
+  // entradas
+  const en=doMes(D.entradas,mes);
+  totEntradas.textContent=R(soma(en.map(ganhoE)));
+  const tipos={}; en.forEach(e=>tipos[e.tipo]=(tipos[e.tipo]||0)+ganhoE(e));
+  porTipo.innerHTML=Object.keys(tipos).map(t=>`<div class="item"><span>${esc(t)}</span><b>${R(tipos[t])}</b></div>`).join('')||'<div class="mini">Nada ainda</div>';
+  listaEntradas.innerHTML=en.map(e=>`<div class="item"><div><b>${dia(e.data)}</b> ${esc(e.origem)} <span class="mini">${esc(e.tipo)}</span><div class="mini">${e.ini||'--'} às ${e.fim||'--'} · fixo ${R(e.fixo)} · gorjeta ${R(e.gorj)}</div></div><div><b>${R(ganhoE(e))}</b> <button class="btn peq sec" onclick="apaga('entradas',${e.id})">x</button></div></div>`).join('')||'<div class="mini">Nenhuma entrada neste mês</div>';
+
+  // gastos
+  const ga=doMes(D.gastos,mes);
+  totGastos.textContent=R(soma(ga.map(x=>x.valor)));
+  gCat.innerHTML=D.cats.map(c=>`<option>${esc(c)}</option>`).join('');
+  const cats={}; ga.forEach(x=>cats[x.cat]=(cats[x.cat]||0)+x.valor);
+  const htmlCats=Object.keys(cats).sort((a,b)=>cats[b]-cats[a]).map(c=>`<div class="item"><span>Você gastou com ${esc(c)}</span><b>${R(cats[c])}</b></div>`).join('')||'<div class="mini">Nada ainda</div>';
+  porCat.innerHTML=htmlCats; rCats.innerHTML=htmlCats;
+  listaGastos.innerHTML=ga.map(x=>`<div class="item"><div><b>${dia(x.data)}</b> ${esc(x.cat)}<div class="mini">${esc(x.desc)}</div></div><div><b>${R(x.valor)}</b> <button class="btn peq sec" onclick="apaga('gastos',${x.id})">x</button></div></div>`).join('')||'<div class="mini">Nenhum gasto neste mês</div>';
+
+  // categorias
+  listaCats.innerHTML=D.cats.map((c,i)=>`<div class="item"><span>${esc(c)}</span><span><button class="btn peq" onclick="renomeiaCat(${i})">Editar</button> <button class="btn peq sec" onclick="apagaCat(${i})">Apagar</button></span></div>`).join('');
+
+  // contas fixas
+  const cf=contasDoMes(hojeISO().slice(0,7));
+  totContas.textContent=R(soma(cf.map(x=>x.valor)));
+  listaContas.innerHTML=cf.map(c=>`<div class="item"><span>${esc(c.nome)}</span><span><b>${R(c.valor)}</b> <button class="btn peq sec" onclick="apagaConta(${c.id})">x</button></span></div>`).join('')||'<div class="mini">Nenhuma conta fixa ainda</div>';
+
+  // caixinha
+  const k=resumoMes(mes), [kc,kt]=selo(k), atual=hojeISO().slice(0,7);
+  const vazio=!k.g&&!k.s&&!doMes(D.entradas,mes).length;
+  saldoCaixa.textContent=R(saldo());
+  seloCaixa.innerHTML=vazio?'':`<div class="selo ${kc}">${kt}</div>`;
+  contaMes.innerHTML=`<div class="item"><span>Entrou</span><b class="pos">${R(k.g)}</b></div><div class="item"><span>Contas fixas</span><b class="neg">${R(k.f)}</b></div><div class="item"><span>Outros gastos</span><b class="neg">${R(k.s)}</b></div><div class="item"><span>Sobrou</span><b>${R(k.sobra)}</b></div>`;
+  const temDica=!vazio&&kc==='bem'&&k.sobra>0&&mes<=atual;
+  dica.style.display=temDica?'block':'none';
+  dica.innerHTML=temDica?`<b>💡 Dica</b><p style="margin:8px 0 0">Guarde <b>${R(cent(k.sobra*PARTE))}</b> (30% da sobra) na caixinha.${mes===atual?' O mês ainda não acabou, então esse valor pode mudar.':''}</p>`:'';
+  listaCaixa.innerHTML=D.caixa.slice().reverse().map(x=>`<div class="item"><span>${dia(x.data)} · ${x.valor>0?'Guardou':'Retirou'}</span><span><b>${R(Math.abs(x.valor))}</b> <button class="btn peq sec" onclick="apaga('caixa',${x.id})">x</button></span></div>`).join('')||'<div class="mini">Nada guardado ainda</div>';
+
+  // relatório
+  document.getElementById('grafico').innerHTML=grafico(); rFixas.textContent=R(resumoMes(mes).f);
+  const r=resumoMes(mes); const [cl,tx]=selo(r);
+  document.getElementById('selo').innerHTML=`<div class="selo ${cl}">${tx}</div>`;
+  rGanhou.textContent=R(r.g); rGastou.textContent=R(r.s);
+  rSobrou.textContent=R(r.sobra); rSobrou.className=r.sobra>=0?'pos':'neg';
+  const todos=[...new Set([...D.entradas,...D.gastos].map(x=>x.data.slice(0,7)))].sort().reverse();
+  rMeses.innerHTML=todos.map(m=>{const q=resumoMes(m);const [c,t]=selo(q);return `<div class="item"><span>${nomeMes(m)}<div class="mini">${t}</div></span><b class="${q.sobra>=0?'pos':'neg'}">${R(q.sobra)}</b></div>`}).join('')||'<div class="mini">Sem dados</div>';
+}
+desenha();
+</script>
+</body>
+</html>
